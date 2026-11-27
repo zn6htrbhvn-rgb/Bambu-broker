@@ -16,10 +16,12 @@ def post(cesta, data):
         print("Chyba", e.code, e.read().decode()[:300]); sys.exit(1)
 
 mail = input("E-mail k účtu Bambu: ").strip()
-heslo = getpass.getpass("Heslo k účtu Bambu: ")
-r = post("/login", {"account": mail, "password": heslo})
+heslo = getpass.getpass("Heslo k účtu Bambu (přes Apple nemáš? nech prázdné a dej Enter): ")
+r = {}
+if heslo:
+    r = post("/login", {"account": mail, "password": heslo})
 if not r.get("accessToken"):
-    if r.get("loginType") == "verifyCode":
+    if not heslo or r.get("loginType") == "verifyCode":
         post("/sendemail/code", {"email": mail, "type": "codeLogin"})
         kod = input("Poslali ti na e-mail kód, napiš ho: ").strip()
         r = post("/login", {"account": mail, "code": kod})
