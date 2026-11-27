@@ -1,0 +1,30 @@
+# /etc/systemd/system/bambu-broker.service
+# Náhrada za ESP32: hlídá Bambu Cloud a hlásí tisky webu (automatický odečet filamentu).
+[Unit]
+Description=Bambu broker (Bambu Cloud -> filament web)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+# Hesla čte systemd (jako root) ze souboru s právy 600, skript pak běží jako neprivilegovaný uživatel.
+EnvironmentFile=/etc/bambu-broker/broker.env
+ExecStart=/usr/bin/python3 /opt/bambu-broker/bambu_broker.py
+Environment=PYTHONUNBUFFERED=1
+Restart=always
+RestartSec=30
+# Kód 2 = chybí nastavení -> nerestartovat dokola.
+RestartPreventExitStatus=2
+
+# Zabezpečení: dočasný uživatel bez práv, nic nesmí zapisovat na disk.
+DynamicUser=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target
